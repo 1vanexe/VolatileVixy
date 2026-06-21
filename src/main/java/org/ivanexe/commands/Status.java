@@ -1,0 +1,139 @@
+package org.ivanexe.commands;
+import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
+import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.utils.FileUpload;
+import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
+import org.ivanexe.states.ServerState;
+
+import static org.ivanexe.DiscordBot.isRunning;
+import java.awt.Color;
+import java.io.File;
+
+public class Status implements ICommand{
+
+    private final File fp = new File("C:/project/pal.jpg");
+    FileUpload thumbnail = FileUpload.fromData(fp,"pal.jpg");
+
+    private String lastStatusUpdate = null;
+
+
+    @Override
+    public String getName() {
+        return "status";
+    }
+
+    @Override
+    public String getDescription() {
+        return "View latest status and change setting";
+    }
+
+    @Override
+    public void execSlash(SlashCommandInteractionEvent event) {
+
+        MessageEmbed messageEmbed = buildStatusEmbed();
+
+
+        if(lastStatusUpdate != null) {
+            event.getChannel().deleteMessageById(lastStatusUpdate).queue();
+        }
+
+        event.replyFiles(thumbnail)
+                .addEmbeds(messageEmbed)
+                .queue(hook -> {
+                    // Since slash commands return hooks you must ask api
+                    // for the actual message object which holds the real message id!!
+                    hook.retrieveOriginal().queue(message -> {
+                        lastStatusUpdate = message.getId();
+                    });
+                });
+
+
+
+    }
+
+    public void setLastStatusUpdate(String id){
+        this.lastStatusUpdate = id;
+    }
+
+    public boolean lastStatusExists(){
+        return lastStatusUpdate != null;
+    }
+
+    public MessageEmbed buildStatusEmbed(){
+        EmbedBuilder embedBuilder = new EmbedBuilder();
+
+        if(fp.exists()){
+            embedBuilder.setThumbnail("attachment://pal.jpg");
+        }
+
+        if(ServerState.getState() == ServerState.ONLINE){
+            embedBuilder.setColor(Color.GREEN);
+            embedBuilder.setDescription("#  \uD83D\uDFE2 Hosting");
+            embedBuilder.addField("Join:","`192.108.2122:8011`",false);
+
+        }else{
+            embedBuilder.setColor(Color.MAGENTA);
+            embedBuilder.setDescription("# Ready!");
+            embedBuilder.addField("Join me","`***.***.***:****`",false);
+
+        }
+        embedBuilder.addField("Difficulty","Normal",true);
+        embedBuilder.addField("Scaling", "3x", true);
+        embedBuilder.addField("Ping", "43 ms", true);
+
+
+        return embedBuilder.build();
+    }
+
+    public MessageEmbed buildStatusEmbed(String message){
+        EmbedBuilder embedBuilder = new EmbedBuilder();
+
+        embedBuilder.setColor(Color.YELLOW);
+        embedBuilder.setDescription(message);
+
+        return embedBuilder.build();
+
+    }
+
+    public void clearStatus(MessageChannelUnion channel){
+        if(lastStatusUpdate != null){
+            channel.deleteMessageById(lastStatusUpdate).queue();
+            lastStatusUpdate = null;
+        }
+    }
+
+    public void sendOrEdit(SlashCommandInteractionEvent event){
+
+        MessageEmbed messageEmbed = buildStatusEmbed();
+
+        if(lastStatusUpdate == null){
+            event.getChannel().sendMessageEmbeds(messageEmbed)
+                    .addFiles(thumbnail)
+                    .queue(
+                    message-> lastStatusUpdate = message.getId()
+            );
+        } else {
+            MessageEditBuilder edit = new MessageEditBuilder();
+            edit.setEmbeds(messageEmbed);
+            edit.setFiles(thumbnail);
+
+            event.getChannel().editMessageById(lastStatusUpdate, edit.build())
+                    .queue(
+                    success -> {}, failure -> {
+                            lastStatusUpdate = null;
+                            event.getChannel().sendMessageEmbeds(messageEmbed)
+                                    .addFiles(thumbnail)
+                                    .queue(
+                                    message -> lastStatusUpdate = message.getId());
+
+                    }
+            );
+        }
+
+
+    }
+
+
+}
