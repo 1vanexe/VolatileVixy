@@ -66,15 +66,9 @@ public class Start implements ICommand{
         statusUpdate.clearStatus(event.getChannel());
         event.replyEmbeds(statusUpdate.buildStatusEmbed("Getting things ready! Please wait...")).queue();
 
-        /*
-        try {
-            Process process = pb.start();
-        } catch (Exception e){
-            event.reply("Failed to start").queue();
-            return;
-        }
-         */
+        server.start(event);
 
+        /*
         try{
             Process process = pb.start();
             new Thread(() -> {
@@ -100,21 +94,10 @@ public class Start implements ICommand{
             return;
         }
 
-
-
-
-
-                //message-> {
-                    //statusUpdate.setLastStatusUpdate(message.getId());
-                //}
-        //);
-
-        /*
-        event.reply("Getting things ready! Please wait...").queue(message -> {
-            statusUpdate.setLastStatusUpdate(message.getId());
-        });
-
          */
+
+
+
 
         // Old trigger for testing
         /*

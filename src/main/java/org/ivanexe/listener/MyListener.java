@@ -27,8 +27,9 @@ public class MyListener extends ListenerAdapter {
         ** For future expansion: palserver to be multiple IServer Instances
         ** Ex: Map<String, IServer>
         */
-        PalServer palServer = new PalServer();
+
         Status updateStatus = new Status();
+        PalServer palServer = new PalServer(updateStatus);
         commands.put("start", new Start(updateStatus, palServer));
         commands.put("stop", new Stop(updateStatus, palServer));
         commands.put("status", updateStatus);
