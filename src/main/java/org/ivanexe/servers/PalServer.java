@@ -52,8 +52,8 @@ public class PalServer implements IServer{
                 "+app_update" , "2394010", "validate",
                 "+quit");
         update.redirectErrorStream(true);
-        ProcessBuilder launch = new ProcessBuilder(
-                bypass+"PalServer-Win64-Shipping-Cmd.exe",
+        ProcessBuilder launch = new ProcessBuilder("cmd.exe","/c",
+                bypass+"PalServer-Win64-Shipping-Cmd.exe", "-stdout",
                 "-port=8212", "-players=32",
                 "-log", "-nosteam","-useperfthreads",
                 "-NoAsyncLoadingThread", "-UseMultithreadForDS"
@@ -72,7 +72,7 @@ public class PalServer implements IServer{
                     try(BufferedReader reader = new BufferedReader(new InputStreamReader(t2.getInputStream()))){
                         String line;
                         while((line = reader.readLine()) != null){
-                            if(line.contains("Setting")){
+                            if(line.contains("Running")){
                                 System.out.println("found");
                                 ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                                 statusUpdate.sendOrEdit(event);
@@ -80,6 +80,7 @@ public class PalServer implements IServer{
                             }
                             System.out.println(line);
                         }
+                        System.out.println("Broke out of while");
                     }
 
                 } catch (IOException | InterruptedException e) {
