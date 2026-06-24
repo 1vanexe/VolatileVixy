@@ -23,8 +23,8 @@ public class PalServer implements IServer{
     private final ObjectMapper jsonRequest = new ObjectMapper();
     private final HttpClient client = HttpClient.newHttpClient();
     private final Status statusUpdate;
-    private static final String AUTH = "Basic" + Base64.getEncoder()
-            .encodeToString("admin:Monekey".getBytes(StandardCharsets.UTF_8));
+    private static final String AUTH = "Basic " + Base64.getEncoder()
+            .encodeToString("admin:Monekey".getBytes());
 
     private final ProcessBuilder save = new ProcessBuilder(
             "C:\\STEAMcmd\\steamcmd\\steamcmd.exe",
