@@ -27,9 +27,6 @@ public class PalServer implements IServer{
             "+login", "anonymous",
             "+appd_update" , "2394010", "validate",
             "+quit");
-    private final ProcessBuilder launch = new ProcessBuilder(
-
-    );
 
 
     public PalServer(Status statusUpdate){
@@ -56,7 +53,7 @@ public class PalServer implements IServer{
         );
 
         try {
-            Process t1 = save.start();
+            Process t1 = update.start();
             new Thread(() -> {
                 try {
                     t1.waitFor();
@@ -75,7 +72,7 @@ public class PalServer implements IServer{
                 } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
                 }
-            });
+            }).start();
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
