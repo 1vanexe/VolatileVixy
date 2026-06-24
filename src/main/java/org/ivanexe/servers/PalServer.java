@@ -7,12 +7,15 @@ import org.ivanexe.commands.Status;
 import org.ivanexe.states.ServerState;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.concurrent.CompletableFuture;
 import java.util.Map;
 
@@ -20,6 +23,8 @@ public class PalServer implements IServer{
     private final ObjectMapper jsonRequest = new ObjectMapper();
     private final HttpClient client = HttpClient.newHttpClient();
     private final Status statusUpdate;
+    private static final String AUTH = "Basic" + Base64.getEncoder()
+            .encodeToString("admin:Monekey".getBytes(StandardCharsets.UTF_8));
 
     private final ProcessBuilder save = new ProcessBuilder(
             "C:\\STEAMcmd\\steamcmd\\steamcmd.exe",
@@ -37,6 +42,7 @@ public class PalServer implements IServer{
         // Configuring Processes
         String steamCMD = "C:\\STEAMcmd\\steamcmd\\steamcmd.exe";
         String serverFolder = "C:\\testpalserver\\";
+        String bypass = "C:\\testpalserver\\Pal\\Binaries\\Win64\\";
 
 
         ProcessBuilder update = new ProcessBuilder(
@@ -45,27 +51,34 @@ public class PalServer implements IServer{
                 "+login", "anonymous",
                 "+app_update" , "2394010", "validate",
                 "+quit");
+        update.redirectErrorStream(true);
         ProcessBuilder launch = new ProcessBuilder(
-                serverFolder+"Palserver.exe",
+                bypass+"PalServer-Win64-Shipping-Cmd.exe",
                 "-port=8212", "-players=32",
                 "-log", "-nosteam","-useperfthreads",
                 "-NoAsyncLoadingThread", "-UseMultithreadForDS"
         );
+        launch.directory(new File(bypass));
+        launch.redirectErrorStream(true);
+
 
         try {
             Process t1 = update.start();
             new Thread(() -> {
                 try {
-                    t1.waitFor();
+                    int exit = t1.waitFor();
+                    System.out.println("Exited with " + exit);
                     Process t2 = launch.start();
                     try(BufferedReader reader = new BufferedReader(new InputStreamReader(t2.getInputStream()))){
                         String line;
                         while((line = reader.readLine()) != null){
-                            if(line.contains("Setting breakpad minidump")){
+                            if(line.contains("Setting")){
+                                System.out.println("found");
                                 ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                                 statusUpdate.sendOrEdit(event);
                                 break;
                             }
+                            System.out.println(line);
                         }
                     }
 
@@ -95,8 +108,10 @@ public class PalServer implements IServer{
 
         return client.sendAsync(saveRequest, HttpResponse.BodyHandlers.ofString())
                 .thenCompose(response -> {
-                    if(response.statusCode() != 200){
-                        throw new RuntimeException("Save failed");
+                    if(response.statusCode() == 401){
+                        throw new RuntimeException("Save failed, auth");
+                    }else if(response.statusCode() == 400){
+                        throw new RuntimeException("Save failed, request error");
                     }
                     return client.sendAsync(stopRequest, HttpResponse.BodyHandlers.ofString());
 
@@ -116,7 +131,7 @@ public class PalServer implements IServer{
     public HttpRequest saveRequestBuilder(){
         // body not needed
         return HttpRequest.newBuilder().uri(URI.create("http://localhost:8212/v1/api/save"))
-                .header("Authorization", "Monekey")
+                .header("Authorization", AUTH)
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
 
@@ -129,7 +144,7 @@ public class PalServer implements IServer{
         );
 
         return HttpRequest.newBuilder().uri(URI.create("http://localhost:8212/v1/api/shutdown"))
-                .header("Authorization", "Monekey")
+                .header("Authorization", AUTH)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(jsonRequest.writeValueAsString(body)))
                 .build();
