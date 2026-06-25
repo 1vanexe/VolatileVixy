@@ -72,7 +72,7 @@ public class PalServer implements IServer{
                     try(BufferedReader reader = new BufferedReader(new InputStreamReader(t2.getInputStream()))){
                         String line;
                         while((line = reader.readLine()) != null){
-                            if(line.contains("Running")){
+                            if(line.contains("Setting")){
                                 System.out.println("found");
                                 ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                                 statusUpdate.sendOrEdit(event);
@@ -140,7 +140,7 @@ public class PalServer implements IServer{
 
     public HttpRequest stopRequestBuilder() throws JsonProcessingException {
         Map<String, Object> body = Map.of(
-                "waittime", 5,
+                "waittime", 10,
                 "message", "Vixy: Saving and exiting!"
         );
 

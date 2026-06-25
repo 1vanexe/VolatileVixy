@@ -5,19 +5,12 @@ import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.ivanexe.servers.IServer;
 import org.ivanexe.states.ServerState;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.concurrent.TimeUnit;
-
-import static org.ivanexe.DiscordBot.isRunning;
-import static org.ivanexe.DiscordBot.setState;
 
 
 public class Start implements ICommand{
@@ -125,7 +118,7 @@ public class Start implements ICommand{
 
     private void readVixyRes(){
         try{
-            this.phrases = Files.readAllLines(Path.of("vixyres.txt"));
+            this.phrases = Files.readAllLines(Path.of("src/main/vixyres.txt"));
             this.phraseCount = phrases.size();
         }catch(Exception e){
             throw new RuntimeException(e);
