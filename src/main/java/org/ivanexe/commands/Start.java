@@ -7,8 +7,13 @@ import org.ivanexe.states.ServerState;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 
 import static org.ivanexe.DiscordBot.isRunning;
@@ -22,10 +27,13 @@ public class Start implements ICommand{
     private final IServer server;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private final ProcessBuilder pb = new ProcessBuilder("cmd.exe","/c", "start","cmd","/k", "C:\\Users\\Install\\Desktop\\palserver\\server.bat");
+    private List<String> phrases;
+    private int phraseCount = 0;
 
     public Start(Status statusUpdate, IServer server) {
         this.statusUpdate = statusUpdate;
         this.server = server;
+        readVixyRes();
     }
 
     @Override
@@ -64,7 +72,7 @@ public class Start implements ICommand{
         /* Logic code will go here! */
 
         statusUpdate.clearStatus(event.getChannel());
-        event.replyEmbeds(statusUpdate.buildStatusEmbed("Getting things ready! Please wait...")).queue();
+        event.replyEmbeds(statusUpdate.buildStatusEmbed(phrases.get(ThreadLocalRandom.current().nextInt(0,phraseCount)))).queue();
 
         server.start(event);
 
@@ -113,6 +121,15 @@ public class Start implements ICommand{
         //statusUpdate.sendOrEdit(event);
         //statusUpdate.execSlash(event);
 
+    }
+
+    private void readVixyRes(){
+        try{
+            this.phrases = Files.readAllLines(Path.of("vixyres.txt"));
+            this.phraseCount = phrases.size();
+        }catch(Exception e){
+            throw new RuntimeException(e);
+        }
     }
 
 
