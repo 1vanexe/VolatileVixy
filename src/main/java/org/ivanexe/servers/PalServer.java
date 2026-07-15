@@ -6,23 +6,25 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import org.ivanexe.commands.Status;
 import org.ivanexe.states.ServerState;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.*;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Base64;
-import java.util.concurrent.CompletableFuture;
+import java.util.List;
+import java.util.concurrent.*;
 import java.util.Map;
 
 public class PalServer implements IServer{
     private final ObjectMapper jsonRequest = new ObjectMapper();
     private final HttpClient client = HttpClient.newHttpClient();
     private final Status statusUpdate;
+    private ScheduledFuture<?> readyTask;
+    private ScheduledFuture<?> monitorTask;
+    private int empty_pings = 0;
     private static final String AUTH = "Basic " + Base64.getEncoder()
             .encodeToString("admin:Monekey".getBytes());
 
@@ -32,6 +34,7 @@ public class PalServer implements IServer{
             "+login", "anonymous",
             "+appd_update" , "2394010", "validate",
             "+quit");
+    private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
 
     public PalServer(Status statusUpdate){
@@ -74,7 +77,7 @@ public class PalServer implements IServer{
                         while((line = reader.readLine()) != null){
                             if(line.contains("Setting")){
                                 System.out.println("found");
-                                ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
+                                //ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                                 statusUpdate.sendOrEdit(event);
                                 break;
                             }
@@ -86,6 +89,9 @@ public class PalServer implements IServer{
                 } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
                 }
+
+                newPollFirstInstance(event);
+
             }).start();
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -127,6 +133,63 @@ public class PalServer implements IServer{
 
     }
 
+    private void monitor(){
+        monitorTask = scheduler.scheduleWithFixedDelay(() -> {
+            try {
+                HttpResponse<InputStream> response = client
+                        .send(playerRequestBuilder(), HttpResponse.BodyHandlers.ofInputStream());
+
+                if(response.statusCode() != 200){
+                    monitorTask.cancel(false);
+                    return;
+                }
+
+                ObjectMapper mapper = new ObjectMapper();
+
+                Player[] players = mapper.readValue(response.body(), Player[].class);
+
+                if(players.length == 0){
+                    empty_pings++;
+                    if(empty_pings > 1){
+                        shutdown();
+                    }
+                }else{
+                    empty_pings = 0;
+                }
+
+
+            } catch (IOException | InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }, 15,60,TimeUnit.SECONDS);
+
+
+
+    }
+
+
+    private void newPollFirstInstance(SlashCommandInteractionEvent event){
+        readyTask = scheduler.scheduleWithFixedDelay(() -> {
+            try {
+                HttpResponse<Void> response = client
+                        .send(playerRequestBuilder(), HttpResponse.BodyHandlers.discarding());
+
+                if(response.statusCode() == 200){
+                    ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
+                    statusUpdate.sendOrEdit(event);
+                    readyTask.cancel(false);
+                    monitor();
+
+                }
+            } catch (IOException | InterruptedException e) {
+                throw new RuntimeException(e);
+            }
+        }, 0,1,TimeUnit.SECONDS);
+
+    }
+
+
+
 
 
     public HttpRequest saveRequestBuilder(){
@@ -148,6 +211,15 @@ public class PalServer implements IServer{
                 .header("Authorization", AUTH)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(jsonRequest.writeValueAsString(body)))
+                .build();
+    }
+
+    public HttpRequest playerRequestBuilder(){
+        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8212/v1/api/player"))
+                .timeout(Duration.ofSeconds(5))
+                .header("Authorization", AUTH)
+                .header("Content-Type", "application/json")
+                .GET()
                 .build();
     }
 }
