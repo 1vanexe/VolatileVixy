@@ -25,16 +25,19 @@ public class PalServer implements IServer{
     private ScheduledFuture<?> readyTask;
     private ScheduledFuture<?> monitorTask;
     private int empty_pings = 0;
+    private Process serverProcess;
     private static final String AUTH = "Basic " + Base64.getEncoder()
             .encodeToString("admin:Monekey".getBytes());
-
+    /*
     private final ProcessBuilder save = new ProcessBuilder(
             "C:\\STEAMcmd\\steamcmd\\steamcmd.exe",
             "+force_install_dir", "C:\\testpalserver\\",
             "+login", "anonymous",
             "+appd_update" , "2394010", "validate",
             "+quit");
+    */
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+
 
 
     public PalServer(Status statusUpdate){
@@ -43,9 +46,13 @@ public class PalServer implements IServer{
     @Override
     public void start(SlashCommandInteractionEvent event) {
         // Configuring Processes
-        String steamCMD = "C:\\STEAMcmd\\steamcmd\\steamcmd.exe";
-        String serverFolder = "C:\\testpalserver\\";
-        String bypass = "C:\\testpalserver\\Pal\\Binaries\\Win64\\";
+        String steamCMD = "/steamcmd/steamcmd.sh";
+        //"C:\\STEAMcmd\\steamcmd\\steamcmd.exe";
+        String serverFolder = "/palworld-server";
+        //"C:\\testpalserver\\";
+        //String bypass = "C:\\testpalserver\\Pal\\Binaries\\Win64\\";
+        String executable = "/palworld-server/PalServer.sh";
+
 
 
         ProcessBuilder update = new ProcessBuilder(
@@ -55,13 +62,12 @@ public class PalServer implements IServer{
                 "+app_update" , "2394010", "validate",
                 "+quit");
         update.redirectErrorStream(true);
-        ProcessBuilder launch = new ProcessBuilder("cmd.exe","/c",
-                bypass+"PalServer-Win64-Shipping-Cmd.exe", "-stdout",
+        ProcessBuilder launch = new ProcessBuilder(executable,
                 "-port=8212", "-players=32",
-                "-log", "-nosteam","-useperfthreads",
+                "-useperfthreads",
                 "-NoAsyncLoadingThread", "-UseMultithreadForDS"
         );
-        launch.directory(new File(bypass));
+        launch.directory(new File(serverFolder));
         launch.redirectErrorStream(true);
 
 
@@ -71,7 +77,9 @@ public class PalServer implements IServer{
                 try {
                     int exit = t1.waitFor();
                     System.out.println("Exited with " + exit);
-                    Process t2 = launch.start();
+                    serverProcess = launch.start();
+                    // Experimental logging thread ignore
+                    /*
                     try(BufferedReader reader = new BufferedReader(new InputStreamReader(t2.getInputStream()))){
                         String line;
                         while((line = reader.readLine()) != null){
@@ -85,6 +93,11 @@ public class PalServer implements IServer{
                         }
                         System.out.println("Broke out of while");
                     }
+
+                     */
+
+
+
 
                 } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
@@ -123,6 +136,7 @@ public class PalServer implements IServer{
                     return client.sendAsync(stopRequest, HttpResponse.BodyHandlers.ofString());
 
                 }).thenAccept(response -> {
+                    monitorTask.cancel(false);
                     ServerState.setState(ServerState.STOPPING, ServerState.OFFLINE);
                 });
 
@@ -157,8 +171,9 @@ public class PalServer implements IServer{
                     empty_pings = 0;
                 }
 
-
-            } catch (IOException | InterruptedException e) {
+            // IOException | InterruptedException e
+            } catch (Exception e ) {
+                monitorTask.cancel(false);
                 throw new RuntimeException(e);
             }
         }, 15,60,TimeUnit.SECONDS);
@@ -194,7 +209,7 @@ public class PalServer implements IServer{
 
     public HttpRequest saveRequestBuilder(){
         // body not needed
-        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8212/v1/api/save"))
+        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8213/v1/api/save"))
                 .header("Authorization", AUTH)
                 .POST(HttpRequest.BodyPublishers.noBody())
                 .build();
@@ -207,7 +222,7 @@ public class PalServer implements IServer{
                 "message", "Vixy: Saving and exiting!"
         );
 
-        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8212/v1/api/shutdown"))
+        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8213/v1/api/shutdown"))
                 .header("Authorization", AUTH)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(jsonRequest.writeValueAsString(body)))
@@ -215,7 +230,7 @@ public class PalServer implements IServer{
     }
 
     public HttpRequest playerRequestBuilder(){
-        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8212/v1/api/player"))
+        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8213/v1/api/player"))
                 .timeout(Duration.ofSeconds(5))
                 .header("Authorization", AUTH)
                 .header("Content-Type", "application/json")
