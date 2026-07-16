@@ -118,7 +118,7 @@ public class Start implements ICommand{
 
     private void readVixyRes(){
         try{
-            this.phrases = Files.readAllLines(Path.of("home/steam/vixy/src/main/vixyres.txt"));
+            this.phrases = Files.readAllLines(Path.of("/home/steam/vixy/src/main/vixyres.txt"));
             this.phraseCount = phrases.size();
         }catch(Exception e){
             throw new RuntimeException(e);
