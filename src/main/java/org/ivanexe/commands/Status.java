@@ -13,7 +13,7 @@ import java.io.File;
 
 public class Status implements ICommand{
 
-    private final File fp = new File("/thumb/pal.jpg");
+    private final File fp = new File("home/steam/thumb/pal.jpg");
     FileUpload thumbnail = FileUpload.fromData(fp,"pal.jpg");
 
     private String lastStatusUpdate = null;

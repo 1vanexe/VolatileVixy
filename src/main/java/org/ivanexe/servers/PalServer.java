@@ -46,12 +46,12 @@ public class PalServer implements IServer{
     @Override
     public void start(SlashCommandInteractionEvent event) {
         // Configuring Processes
-        String steamCMD = "/steamcmd/steamcmd.sh";
+        String steamCMD = "home/steam/steamcmd/steamcmd.sh";
         //"C:\\STEAMcmd\\steamcmd\\steamcmd.exe";
-        String serverFolder = "/palworld-server";
+        String serverFolder = "home/steam/palworld-server";
         //"C:\\testpalserver\\";
         //String bypass = "C:\\testpalserver\\Pal\\Binaries\\Win64\\";
-        String executable = "/palworld-server/PalServer.sh";
+        String executable = "home/steam/palworld-server/PalServer.sh";
 
 
 
