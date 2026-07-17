@@ -181,6 +181,7 @@ public class PalServer implements IServer{
                 if(players.isEmpty()){
                     empty_pings++;
                     if(empty_pings > 1){
+                        empty_pings = 0;
                         ServerState.setState(ServerState.ONLINE, ServerState.STOPPING);
                         //shutdown();
                         shutdown()
