@@ -165,6 +165,7 @@ public class PalServer implements IServer{
                 HttpResponse<InputStream> response = client
                         .send(playerRequestBuilder(), HttpResponse.BodyHandlers.ofInputStream());
 
+                System.out.println("POLLING GOT: " + response.statusCode());
                 if(response.statusCode() != 200){
                     monitorTask.cancel(false);
                     return;
@@ -173,7 +174,7 @@ public class PalServer implements IServer{
                 ObjectMapper mapper = new ObjectMapper();
 
                 Player[] players = mapper.readValue(response.body(), Player[].class);
-
+                System.out.println("Player length: " + players.length + "Empty Pings: " + empty_pings);
                 if(players.length == 0){
                     empty_pings++;
                     if(empty_pings > 1){
@@ -185,6 +186,7 @@ public class PalServer implements IServer{
 
             // IOException | InterruptedException e
             } catch (Exception e ) {
+                System.out.println("ABORTING MONITOR");
                 monitorTask.cancel(false);
                 throw new RuntimeException(e);
             }
