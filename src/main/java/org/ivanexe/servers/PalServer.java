@@ -254,7 +254,7 @@ public class PalServer implements IServer{
     }
 
     public HttpRequest playerRequestBuilder(){
-        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8213/v1/api/player"))
+        return HttpRequest.newBuilder().uri(URI.create("http://localhost:8213/v1/api/players"))
                 .timeout(Duration.ofSeconds(5))
                 .header("Authorization", AUTH)
                 .header("Content-Type", "application/json")
