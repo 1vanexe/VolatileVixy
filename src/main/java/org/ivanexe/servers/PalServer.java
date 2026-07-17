@@ -62,6 +62,8 @@ public class PalServer implements IServer{
                 "+app_update" , "2394010", "validate",
                 "+quit");
         update.redirectErrorStream(true);
+        // new
+        update.redirectOutput(ProcessBuilder.Redirect.INHERIT);
         ProcessBuilder launch = new ProcessBuilder(executable,
                 "-port=8212", "-players=32",
                 "-useperfthreads",
@@ -69,6 +71,8 @@ public class PalServer implements IServer{
         );
         launch.directory(new File(serverFolder));
         launch.redirectErrorStream(true);
+        // new
+        launch.redirectOutput(ProcessBuilder.Redirect.INHERIT);
 
 
         try {
@@ -77,7 +81,15 @@ public class PalServer implements IServer{
                 try {
                     int exit = t1.waitFor();
                     System.out.println("Exited with " + exit);
+                    if(exit != 0){
+                        System.out.println("Steam cmd failure");
+                        ServerState.setState(ServerState.STARTING,
+                                ServerState.OFFLINE);
+                        statusUpdate.sendOrEdit(event);
+                        return;
+                    }
                     serverProcess = launch.start();
+                    System.out.println("Server started with PID: " + serverProcess.pid());
                     // Experimental logging thread ignore
                     /*
                     try(BufferedReader reader = new BufferedReader(new InputStreamReader(t2.getInputStream()))){
@@ -195,9 +207,17 @@ public class PalServer implements IServer{
                     readyTask.cancel(false);
                     monitor();
 
+                }else{
+                    System.out.println("NOT READY");
                 }
-            } catch (IOException | InterruptedException e) {
-                throw new RuntimeException(e);
+
+
+            } catch (IOException e) {
+                //throw new RuntimeException(e);
+                System.out.println("API NOT READY YET");
+            } catch(InterruptedException e){
+                System.out.println("Aborting poll");
+                readyTask.cancel(false);
             }
         }, 0,1,TimeUnit.SECONDS);
 
