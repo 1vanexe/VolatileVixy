@@ -71,11 +71,11 @@ public class Status implements ICommand{
         if(ServerState.getState() == ServerState.ONLINE){
             embedBuilder.setColor(Color.GREEN);
             embedBuilder.setDescription("#  \uD83D\uDFE2 Hosting");
-            embedBuilder.addField("Join:","`192.108.2122:8011`",false);
+            embedBuilder.addField("Join:","`104.13.242.178:8212`",false);
 
         }else{
             embedBuilder.setColor(Color.MAGENTA);
-            embedBuilder.setDescription("# Ready!");
+            embedBuilder.setDescription("# Ready");
             embedBuilder.addField("Join me","`***.***.***:****`",false);
 
         }
