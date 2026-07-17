@@ -165,17 +165,20 @@ public class PalServer implements IServer{
                 HttpResponse<InputStream> response = client
                         .send(playerRequestBuilder(), HttpResponse.BodyHandlers.ofInputStream());
 
-                System.out.println("POLLING GOT: " + response.statusCode());
+                //System.out.println("POLLING GOT: " + response.statusCode());
                 if(response.statusCode() != 200){
                     monitorTask.cancel(false);
                     return;
                 }
 
-                ObjectMapper mapper = new ObjectMapper();
+                //ObjectMapper mapper = new ObjectMapper();
 
-                Player[] players = mapper.readValue(response.body(), Player[].class);
-                System.out.println("Player length: " + players.length + "Empty Pings: " + empty_pings);
-                if(players.length == 0){
+                //Player[] players = mapper.readValue(response.body(), Player[].class);
+                PlayerResponse result = jsonRequest.readValue(response.body(), PlayerResponse.class);
+                List<Player> players = result.players();
+
+                //System.out.println("Player length: " + players.size() + "Empty Pings: " + empty_pings);
+                if(players.isEmpty()){
                     empty_pings++;
                     if(empty_pings > 1){
                         shutdown();
