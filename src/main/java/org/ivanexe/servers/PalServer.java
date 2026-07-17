@@ -159,7 +159,7 @@ public class PalServer implements IServer{
 
     }
 
-    private void monitor(){
+    private void monitor(SlashCommandInteractionEvent event){
         monitorTask = scheduler.scheduleWithFixedDelay(() -> {
             try {
                 HttpResponse<InputStream> response = client
@@ -181,7 +181,17 @@ public class PalServer implements IServer{
                 if(players.isEmpty()){
                     empty_pings++;
                     if(empty_pings > 1){
-                        shutdown();
+                        ServerState.setState(ServerState.ONLINE, ServerState.STOPPING);
+                        //shutdown();
+                        shutdown()
+                                .exceptionally(ex -> {
+                                    event.getChannel().sendMessage("UhOh shutdown failed with: " + ex.getMessage()).queue();
+                                    return null;
+                                })
+                                .thenRun(() -> {
+                                    statusUpdate.sendOrEdit(event);
+                                });
+
                     }
                 }else{
                     empty_pings = 0;
@@ -212,7 +222,7 @@ public class PalServer implements IServer{
                     ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                     statusUpdate.sendOrEdit(event);
                     readyTask.cancel(false);
-                    monitor();
+                    monitor(event);
 
                 }else if(response.statusCode() == 400){
                     System.out.println("NOT READY 400");
