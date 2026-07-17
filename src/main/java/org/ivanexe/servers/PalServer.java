@@ -207,8 +207,10 @@ public class PalServer implements IServer{
                     readyTask.cancel(false);
                     monitor();
 
-                }else{
-                    System.out.println("NOT READY");
+                }else if(response.statusCode() == 400){
+                    System.out.println("NOT READY 400");
+                }else if(response.statusCode() == 401){
+                    System.out.println("401 unauthorized");
                 }
 
 
