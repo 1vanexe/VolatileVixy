@@ -204,7 +204,7 @@ public class PalServer implements IServer{
                 monitorTask.cancel(false);
                 throw new RuntimeException(e);
             }
-        }, 15,60,TimeUnit.SECONDS);
+        }, 15,360,TimeUnit.SECONDS);
 
 
 
