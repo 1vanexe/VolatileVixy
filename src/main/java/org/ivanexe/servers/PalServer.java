@@ -201,7 +201,9 @@ public class PalServer implements IServer{
                 HttpResponse<Void> response = client
                         .send(playerRequestBuilder(), HttpResponse.BodyHandlers.discarding());
 
+                System.out.println("Tried Again! Result: ");
                 if(response.statusCode() == 200){
+                    System.out.println("SUCCESSFUL FIRST POLL");
                     ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                     statusUpdate.sendOrEdit(event);
                     readyTask.cancel(false);
@@ -221,7 +223,7 @@ public class PalServer implements IServer{
                 System.out.println("Aborting poll");
                 readyTask.cancel(false);
             }
-        }, 0,1,TimeUnit.SECONDS);
+        }, 0,3,TimeUnit.SECONDS);
 
     }
 
