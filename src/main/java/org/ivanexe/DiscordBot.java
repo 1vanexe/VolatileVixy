@@ -33,6 +33,7 @@ public class DiscordBot {
 
             api.awaitReady();
             logger.info("Vixy is up and running!");
+            api.updateCommands().queue();
             //registerSlashCommands();
 
         } catch(Exception e){
