@@ -1,5 +1,8 @@
 package org.ivanexe.servers;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Player {
     public String name;
     public String accountName;

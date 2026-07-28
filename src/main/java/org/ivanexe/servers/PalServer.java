@@ -185,12 +185,12 @@ public class PalServer implements IServer{
                         ServerState.setState(ServerState.ONLINE, ServerState.STOPPING);
                         //shutdown();
                         shutdown()
+                                .thenRun(() -> {
+                                    statusUpdate.sendOrEdit(event);
+                                })
                                 .exceptionally(ex -> {
                                     event.getChannel().sendMessage("UhOh shutdown failed with: " + ex.getMessage()).queue();
                                     return null;
-                                })
-                                .thenRun(() -> {
-                                    statusUpdate.sendOrEdit(event);
                                 });
 
                     }
