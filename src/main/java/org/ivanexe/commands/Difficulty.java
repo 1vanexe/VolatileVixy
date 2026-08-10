@@ -38,7 +38,7 @@ public class Difficulty implements ICommand{
             preset = "harder";
         }
 
-        Path presetFile = Path.of("/home/steam/palworld-server/Presets/" + preset + ".ini");
+        Path presetFile = Path.of("/home/steam/palworld-server/Pal/Presets/" + preset + ".ini");
         Path activeIni = Path.of("/home/steam/palworld-server/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini");
 
         try {
