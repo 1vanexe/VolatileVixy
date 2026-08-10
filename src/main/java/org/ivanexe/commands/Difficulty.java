@@ -45,6 +45,7 @@ public class Difficulty implements ICommand{
             Files.copy(presetFile, activeIni, StandardCopyOption.REPLACE_EXISTING);
         }catch(Exception e){
             event.reply("File overwrite failed, nothing changed").queue();
+            System.out.println("EXCEPTION:::" + e);
             return;
         }
         event.reply("Difficulty set to " + preset + "!").queue();
