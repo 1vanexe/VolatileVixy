@@ -4,6 +4,10 @@ import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEve
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.ivanexe.states.ServerState;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
 import static org.ivanexe.DiscordBot.isRunning;
 
 public class Difficulty implements ICommand{
@@ -20,12 +24,31 @@ public class Difficulty implements ICommand{
     @Override
     public void execSlash(SlashCommandInteractionEvent event) {
         OptionMapping option = event.getOption("level");
-        if(ServerState.getState() == ServerState.OFFLINE){
-            event.reply("Difficulty set to" + option.getAsString() + "! Ready to start!").queue();
+        if(option == null){
+            event.reply("Selection error").queue();
+            return;
+        }
+        String preset = option.getAsString();
+        if(ServerState.getState() != ServerState.OFFLINE){
+            event.reply("Server must be offline to make changes!").queue();
             return;
         }
 
-        event.reply("Updated! Make sure to restart to apply changes!").queue();
+        if(preset.equals("normal")){
+            preset = "harder";
+        }
+
+        Path presetFile = Path.of("/home/steam/palworld-server/Presets/" + preset + ".ini");
+        Path activeIni = Path.of("/home/steam/palworld-server/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini");
+
+        try {
+            Files.copy(presetFile, activeIni, StandardCopyOption.REPLACE_EXISTING);
+        }catch(Exception e){
+            event.reply("File overwrite failed, nothing changed").queue();
+            return;
+        }
+        event.reply("Difficulty set to " + preset + "!").queue();
+        ServerState.setDifficulty(preset);
     }
 
 

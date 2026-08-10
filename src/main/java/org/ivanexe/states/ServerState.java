@@ -6,7 +6,7 @@ public enum ServerState {
     OFFLINE, STARTING, ONLINE, STOPPING;
 
     private static final AtomicReference<ServerState> currState = new AtomicReference<>(OFFLINE);
-
+    private static volatile String difficulty = "Normal";
     public static ServerState getState(){
         return currState.get();
     }
@@ -14,4 +14,13 @@ public enum ServerState {
     public static boolean setState(ServerState expected, ServerState next){
         return currState.compareAndSet(expected,next);
     }
+
+    public static String getDifficulty(){
+        return difficulty;
+    }
+
+    public static void setDifficulty(String newdiff){
+        difficulty = newdiff;
+    }
+
 }

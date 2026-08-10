@@ -147,9 +147,20 @@ public class PalServer implements IServer{
                     }
                     return client.sendAsync(stopRequest, HttpResponse.BodyHandlers.ofString());
 
-                }).thenAccept(response -> {
-                    monitorTask.cancel(false);
-                    ServerState.setState(ServerState.STOPPING, ServerState.OFFLINE);
+                }).thenCompose(response -> {
+                    if(monitorTask != null){
+                        monitorTask.cancel(false);
+                        monitorTask = null;
+                    }
+                    return CompletableFuture.runAsync(() -> {
+                        try{
+                            Thread.sleep(15000);
+                            ServerState.setState(ServerState.STOPPING, ServerState.OFFLINE);
+                        } catch (InterruptedException e){
+                            System.out.println("Fatal shutdown thread error");
+                            Thread.currentThread().interrupt();
+                        }
+                    });
                 });
 
     }

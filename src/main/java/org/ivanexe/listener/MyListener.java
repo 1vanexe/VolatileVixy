@@ -77,7 +77,7 @@ public class MyListener extends ListenerAdapter {
         OptionData difOption = new OptionData(OptionType.STRING, "level", "how hard?", true)
                 .addChoice("normal","normal")
                 .addChoice("harder", "harder")
-                .addChoice("soulslike","soulslike");
+                .addChoice("2X Spawn + h","funmode");
         event.getGuild().updateCommands().addCommands(
                         Commands.slash("start", "Starts server with current settings")
                                 .addOptions(startOption),

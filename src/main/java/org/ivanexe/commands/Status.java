@@ -79,9 +79,9 @@ public class Status implements ICommand{
             embedBuilder.addField("Join me","`***.***.***:****`",false);
 
         }
-        embedBuilder.addField("Difficulty","Normal",true);
+        embedBuilder.addField("Difficulty",ServerState.getDifficulty(),true);
         embedBuilder.addField("Scaling", "3x", true);
-        embedBuilder.addField("Ping", "43 ms", true);
+        embedBuilder.addField("Ping", "43ms", true);
 
 
         return embedBuilder.build();
