@@ -7,10 +7,10 @@ public enum ServerState {
 
     private static final AtomicReference<ServerState> currState = new AtomicReference<>(OFFLINE);
     private static volatile String difficulty = "Normal";
+    private static volatile String memFree = "n/a";
     public static ServerState getState(){
         return currState.get();
     }
-
     public static boolean setState(ServerState expected, ServerState next){
         return currState.compareAndSet(expected,next);
     }
@@ -23,4 +23,11 @@ public enum ServerState {
         difficulty = newdiff;
     }
 
+    public static String getMemFree() {
+        return memFree;
+    }
+
+    public static void setMemFree(String memFree) {
+        ServerState.memFree = memFree;
+    }
 }

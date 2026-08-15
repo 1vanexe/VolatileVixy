@@ -81,7 +81,7 @@ public class Status implements ICommand{
         }
         embedBuilder.addField("Difficulty",ServerState.getDifficulty(),true);
         embedBuilder.addField("Scaling", "3x", true);
-        embedBuilder.addField("Ping", "43ms", true);
+        embedBuilder.addField("Ram", ServerState.getMemFree(), true);
 
 
         return embedBuilder.build();
