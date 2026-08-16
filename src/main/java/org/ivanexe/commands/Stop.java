@@ -8,6 +8,7 @@ import org.ivanexe.states.ServerState;
 import java.net.http.HttpClient;
 import java.net.http.HttpResponse;
 import java.util.Map;
+import org.ivanexe.responses.ResponsePicker;
 
 import java.net.URI;
 import java.net.http.HttpRequest;
@@ -48,7 +49,7 @@ public class Stop implements ICommand{
             //event.reply("Stopping...").queue();
             /* logic will go here */
             StatusUpdate.clearStatus(event.getChannel());
-            event.reply("Saving and closing gracefully...").queue();
+            event.replyEmbeds(StatusUpdate.buildStatusEmbed(ResponsePicker.getStopPhrase())).queue();
 
 
             // Convert to thenRunAsync if problems arise

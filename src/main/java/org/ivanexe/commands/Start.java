@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
+import org.ivanexe.responses.ResponsePicker;
 
 
 public class Start implements ICommand{
@@ -20,13 +21,11 @@ public class Start implements ICommand{
     private final IServer server;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private final ProcessBuilder pb = new ProcessBuilder("cmd.exe","/c", "start","cmd","/k", "C:\\Users\\Install\\Desktop\\palserver\\server.bat");
-    private List<String> phrases;
-    private int phraseCount = 0;
 
     public Start(Status statusUpdate, IServer server) {
         this.statusUpdate = statusUpdate;
         this.server = server;
-        readVixyRes();
+        ResponsePicker.readVixyRes();
     }
 
     @Override
@@ -41,12 +40,6 @@ public class Start implements ICommand{
 
     @Override
     public void execSlash(SlashCommandInteractionEvent event) {
-        /*
-        if(isRunning()){
-            event.reply("Already running!").queue();
-            return;
-        }
-         */
 
         OptionMapping option = event.getOption("target");
         if(option == null || !"palworld".equals(option.getAsString())){
@@ -59,72 +52,20 @@ public class Start implements ICommand{
             return;
         }
 
-
-        //setState(true);
-        /* event.reply("Will do once i can!").queue(); */
         /* Logic code will go here! */
-
         statusUpdate.clearStatus(event.getChannel());
-        event.replyEmbeds(statusUpdate.buildStatusEmbed(phrases.get(ThreadLocalRandom.current().nextInt(0,phraseCount)))).queue();
+        event.replyEmbeds(statusUpdate.buildStatusEmbed(ResponsePicker.getStartPhrase())).queue();
 
         server.start(event);
 
-        /*
-        try{
-            Process process = pb.start();
-            new Thread(() -> {
-                try(BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))){
-                    String line;
-                    while((line = reader.readLine()) != null){
-                        if(line.contains("Setting breakpad minidump")){
-                            ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
-                            statusUpdate.sendOrEdit(event);
-                            break;
-                        }
-                    }
-
-                }catch(Exception bullshit){
-                    event.reply("There was an issue starting the server...").queue();
-
-                }
-
-
-            }).start();
-        }catch(Exception ex){
-            event.reply("There was an issue starting the worker thread...").queue();
-            return;
-        }
-
-         */
-
-
-
-
-        // Old trigger for testing
-        /*
+        /* Old trigger for testing *
         scheduler.schedule(
                 () -> { ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                         statusUpdate.sendOrEdit(event);
                         },5, TimeUnit.SECONDS
 
-        );
-         */
-
-
-        //statusUpdate.sendOrEdit(event);
-        //statusUpdate.execSlash(event);
+        ); */
 
     }
-
-    private void readVixyRes(){
-        try{
-            this.phrases = Files.readAllLines(Path.of("/home/steam/vixy/src/main/vixyres.txt"));
-            this.phraseCount = phrases.size();
-        }catch(Exception e){
-            throw new RuntimeException(e);
-        }
-    }
-
-
 
 }

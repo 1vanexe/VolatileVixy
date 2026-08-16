@@ -12,9 +12,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.text.DecimalFormat;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
@@ -40,7 +37,6 @@ public class PalServer implements IServer{
             "+quit");
     */
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
-    private static final Path MEM_FILE = Path.of("/proc/meminfo");
 
 
 
@@ -155,7 +151,6 @@ public class PalServer implements IServer{
                     if(monitorTask != null){
                         monitorTask.cancel(false);
                         monitorTask = null;
-                        ServerState.setMemFree("n/a");
                     }
                     return CompletableFuture.runAsync(() -> {
                         try{
@@ -220,50 +215,10 @@ public class PalServer implements IServer{
                 monitorTask.cancel(false);
                 throw new RuntimeException(e);
             }
-
-            updateMemoryUsage();
-
         }, 35,360,TimeUnit.SECONDS);
 
 
 
-    }
-
-    private void updateMemoryUsage(){
-        try{
-            List <String> lines = Files.readAllLines(MEM_FILE);
-
-            long total = 0;
-            long available = 0;
-            long used = 0;
-
-            for(String line : lines){
-                if(line.startsWith("MemTotal:")){
-                    String[] parts = line.split("\\s+");
-                    total = Long.parseLong(parts[1]);
-                } else if
-                (line.startsWith("MemAvailable:")){
-                    String[] parts = line.split("\\s+");
-                    available = Long.parseLong(parts[1]);
-                }
-            }
-
-            used = total - available;
-            double usedGb = used / 1000000.0;
-            int totalGb = (int) (total / 1000000);
-
-            DecimalFormat df = new DecimalFormat("#.0");
-            String usedStr = df.format(usedGb);
-            String totalStr = df.format(totalGb);
-
-            StringBuilder sb = new StringBuilder(24);
-            sb.append(usedStr).append("/").append(totalStr).append("Gb");
-
-            ServerState.setMemFree(sb.toString());
-
-        } catch(Exception e){
-            System.out.println("Failed mem update: " + e.getMessage());
-        }
     }
 
 
@@ -276,7 +231,6 @@ public class PalServer implements IServer{
                 System.out.println("Tried Again! Result: " + response.statusCode());
                 if(response.statusCode() == 200){
                     System.out.println("SUCCESSFUL FIRST POLL");
-                    updateMemoryUsage();
                     ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
                     statusUpdate.sendOrEdit(event);
                     readyTask.cancel(false);

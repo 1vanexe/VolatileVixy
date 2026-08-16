@@ -1,11 +1,13 @@
 package org.ivanexe.commands;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.MessageEmbed;
+import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
 import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
 import org.ivanexe.states.ServerState;
+import org.ivanexe.responses.ResponsePicker;
 
 import static org.ivanexe.DiscordBot.isRunning;
 import java.awt.Color;
@@ -97,6 +99,16 @@ public class Status implements ICommand{
 
     }
 
+    public MessageEmbed buildAutoStopEmbed(){
+        EmbedBuilder embedBuilder = new EmbedBuilder();
+
+        embedBuilder.setColor(Color.MAGENTA);
+        embedBuilder.setTitle("GracefulExit");
+        embedBuilder.setDescription(ResponsePicker.getStopPhrase());
+
+        return embedBuilder.build();
+    }
+
     public void clearStatus(MessageChannelUnion channel){
         if(lastStatusUpdate != null){
             channel.deleteMessageById(lastStatusUpdate).queue();
@@ -107,19 +119,22 @@ public class Status implements ICommand{
     public void sendOrEdit(SlashCommandInteractionEvent event){
 
         MessageEmbed messageEmbed = buildStatusEmbed();
+        MessageChannel channel = event.getChannel();
 
         if(lastStatusUpdate == null){
-            event.getChannel().sendMessageEmbeds(messageEmbed)
+            channel.sendMessageEmbeds(messageEmbed)
                     .addFiles(thumbnail)
                     .queue(
                     message-> lastStatusUpdate = message.getId()
             );
         } else {
+            // Edit previous message
+            channel.sendMessageEmbeds(buildAutoStopEmbed()).queue();
             MessageEditBuilder edit = new MessageEditBuilder();
             edit.setEmbeds(messageEmbed);
             edit.setFiles(thumbnail);
 
-            event.getChannel().editMessageById(lastStatusUpdate, edit.build())
+            channel.editMessageById(lastStatusUpdate, edit.build())
                     .queue(
                     success -> {}, failure -> {
                             lastStatusUpdate = null;
