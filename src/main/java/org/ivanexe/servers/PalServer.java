@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.ivanexe.commands.Status;
+import org.ivanexe.config.ConfigManager;
 import org.ivanexe.states.ServerState;
 
 import java.io.*;
@@ -46,12 +47,12 @@ public class PalServer implements IServer{
     @Override
     public void start(SlashCommandInteractionEvent event) {
         // Configuring Processes
-        String steamCMD = "/home/steam/steamcmd/steamcmd.sh";
+        String steamCMD = ConfigManager.STEAM_CMD;
         //"C:\\STEAMcmd\\steamcmd\\steamcmd.exe";
-        String serverFolder = "/home/steam/palworld-server";
+        String serverFolder = ConfigManager.PAL_SERVER_PATH;
         //"C:\\testpalserver\\";
         //String bypass = "C:\\testpalserver\\Pal\\Binaries\\Win64\\";
-        String executable = "/home/steam/palworld-server/PalServer.sh";
+        String executable = serverFolder + "/PalServer.sh";
 
 
 

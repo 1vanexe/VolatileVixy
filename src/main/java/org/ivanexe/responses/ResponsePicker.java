@@ -1,5 +1,7 @@
 package org.ivanexe.responses;
 
+import org.ivanexe.config.ConfigManager;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -13,10 +15,10 @@ public class ResponsePicker {
 
     public static void readVixyRes(){
         try{
-            startPhrases = Files.readAllLines(Path.of("/home/steam/vixy/src/main/vixyres.txt"));
+            startPhrases = Files.readAllLines(Path.of(ConfigManager.RESPONSES_PATH + "vixyres.txt"));
             startPhraseCount = startPhrases.size();
 
-            stopPhrases = Files.readAllLines(Path.of("/home/steam/vixy/src/main/stopres.txt"));
+            stopPhrases = Files.readAllLines(Path.of(ConfigManager.RESPONSES_PATH +"stopres.txt"));
             stopPhraseCount = stopPhrases.size();
         }catch(Exception e){
             throw new RuntimeException(e);

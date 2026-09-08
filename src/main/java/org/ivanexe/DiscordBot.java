@@ -18,7 +18,8 @@ public class DiscordBot {
     private static JDA api;
     public static void main(String[] args) {
 
-        String token = ConfigManager.getToken();
+        String token = ConfigManager.vixy_token;
+
         if(token == null || token.isBlank()){
             logger.error("token is not in environment");
             return;
