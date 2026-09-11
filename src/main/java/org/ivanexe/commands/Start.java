@@ -8,6 +8,7 @@ import org.ivanexe.states.ServerState;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadLocalRandom;
@@ -18,13 +19,14 @@ public class Start implements ICommand{
 
 
     private final Status statusUpdate;
-    private final IServer server;
+    //private final IServer server;
+    private final Map<String, IServer> servers;
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private final ProcessBuilder pb = new ProcessBuilder("cmd.exe","/c", "start","cmd","/k", "C:\\Users\\Install\\Desktop\\palserver\\server.bat");
 
-    public Start(Status statusUpdate, IServer server) {
+    public Start(Status statusUpdate, Map<String, IServer> servers) {
         this.statusUpdate = statusUpdate;
-        this.server = server;
+        this.servers = servers;
         ResponsePicker.readVixyRes();
     }
 
@@ -56,7 +58,8 @@ public class Start implements ICommand{
         statusUpdate.clearStatus(event.getChannel());
         event.replyEmbeds(statusUpdate.buildStatusEmbed(ResponsePicker.getStartPhrase())).queue();
 
-        server.start(event);
+        //server.start(event);
+        servers.get(option.getAsString()).start(event);
 
         /* Old trigger for testing *
         scheduler.schedule(

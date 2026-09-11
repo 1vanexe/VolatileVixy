@@ -2,6 +2,7 @@ package org.ivanexe.commands;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
+import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.ivanexe.servers.IServer;
 import org.ivanexe.states.ServerState;
 
@@ -22,11 +23,12 @@ public class Stop implements ICommand{
     private final Map<String, Object> body = Map.of(
             "waittime", 5,
             "message", "Server will shutdown in 5 seconds");
-    private final IServer server;
+    //private final IServer server;
+    private final Map<String, IServer> servers;
 
-    public Stop(Status statusUpdate, IServer palServer){
+    public Stop(Status statusUpdate, Map<String, IServer> servers){
         this.StatusUpdate = statusUpdate;
-        this.server = palServer;
+        this.servers = servers;
 
     }
 
@@ -48,12 +50,18 @@ public class Stop implements ICommand{
             //setState(false);
             //event.reply("Stopping...").queue();
             /* logic will go here */
+            OptionMapping option = event.getOption("target");
+            if(option == null){
+                event.reply("null option!!").queue();
+                return;
+            }
+
             StatusUpdate.clearStatus(event.getChannel());
             event.replyEmbeds(StatusUpdate.buildStatusEmbed(ResponsePicker.getStopPhrase())).queue();
 
 
             // Convert to thenRunAsync if problems arise
-            server.shutdown()
+            servers.get(option.getAsString()).shutdown()
                     .exceptionally(ex -> {
                         event.getChannel().sendMessage("UhOh shutdown failed with: " + ex.getMessage()).queue();
                         return null;

@@ -10,7 +10,9 @@ import net.dv8tion.jda.api.interactions.commands.build.Commands;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 import org.ivanexe.commands.*;
 import org.ivanexe.config.ConfigManager;
+import org.ivanexe.servers.IServer;
 import org.ivanexe.servers.PalServer;
+import org.ivanexe.servers.Valserver;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,11 +29,15 @@ public class MyListener extends ListenerAdapter {
         ** For future expansion: palserver to be multiple IServer Instances
         ** Ex: Map<String, IServer>
         */
-
         Status updateStatus = new Status();
-        PalServer palServer = new PalServer(updateStatus);
-        commands.put("start", new Start(updateStatus, palServer));
-        commands.put("stop", new Stop(updateStatus, palServer));
+        Map<String, IServer> servers = new HashMap<>();
+        servers.put("valheim", new Valserver());
+        servers.put("palworld", new PalServer(updateStatus));
+
+        //Status updateStatus = new Status();
+        //PalServer palServer = new PalServer(updateStatus);
+        commands.put("start", new Start(updateStatus, servers));
+        commands.put("stop", new Stop(updateStatus, servers));
         commands.put("status", updateStatus);
         commands.put("difficulty", new Difficulty());
     }
@@ -72,16 +78,20 @@ public class MyListener extends ListenerAdapter {
     public void onGuildReady(@NotNull GuildReadyEvent event) {
         OptionData startOption = new OptionData(OptionType.STRING, "target", "Choose game",true)
                 .addChoice("palworld", "palworld")
-                .addChoice("Coming soon...", "future")
+                .addChoice("valheim", "valheim")
                 .addChoice("Coming soon...", "future2");
         OptionData difOption = new OptionData(OptionType.STRING, "level", "how hard?", true)
                 .addChoice("normal","normal")
                 .addChoice("harder", "harder")
                 .addChoice("2X Spawn + h","funmode");
+        OptionData stopOption = new OptionData(OptionType.STRING, "target", "Choose game", true)
+                .addChoice("palworld", "palworld")
+                .addChoice("valheim", "valheim");
         event.getGuild().updateCommands().addCommands(
                         Commands.slash("start", "Starts server with current settings")
                                 .addOptions(startOption),
-                        Commands.slash("stop", "Saves and stop server"),
+                        Commands.slash("stop", "Saves and stop server")
+                                .addOptions(stopOption),
                         Commands.slash("status","View latest status and change settings"),
                         Commands.slash("difficulty", "Change difficulty")
                                 .addOptions(difOption))
