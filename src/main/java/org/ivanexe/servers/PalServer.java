@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import org.ivanexe.commands.Status;
 import org.ivanexe.config.ConfigManager;
+import org.ivanexe.states.GlobalState;
 import org.ivanexe.states.ServerState;
 
 import java.io.*;
@@ -18,6 +19,7 @@ import java.util.Base64;
 import java.util.List;
 import java.util.concurrent.*;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class PalServer implements IServer{
     private final ObjectMapper jsonRequest = new ObjectMapper();
@@ -38,12 +40,25 @@ public class PalServer implements IServer{
             "+quit");
     */
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
+    private static final AtomicReference<ServerState> palstate = new AtomicReference<>(ServerState.OFFLINE);
+    private final GlobalState globalState;
 
 
-
-    public PalServer(Status statusUpdate){
+    public PalServer(Status statusUpdate, GlobalState gs){
         this.statusUpdate = statusUpdate;
+        this.globalState = gs;
     }
+
+    @Override
+    public boolean setState(ServerState expected, ServerState next) {
+        return palstate.compareAndSet(expected, next);
+    }
+
+    @Override
+    public ServerState getState() {
+        return palstate.get();
+    }
+
     @Override
     public void start(SlashCommandInteractionEvent event) {
         // Configuring Processes
@@ -84,7 +99,7 @@ public class PalServer implements IServer{
                     System.out.println("Exited with " + exit);
                     if(exit != 0){
                         System.out.println("Steam cmd failure");
-                        ServerState.setState(ServerState.STARTING,
+                        setState(ServerState.STARTING,
                                 ServerState.OFFLINE);
                         statusUpdate.sendOrEdit(event);
                         return;
@@ -156,7 +171,7 @@ public class PalServer implements IServer{
                     return CompletableFuture.runAsync(() -> {
                         try{
                             Thread.sleep(15000);
-                            ServerState.setState(ServerState.STOPPING, ServerState.OFFLINE);
+                            setState(ServerState.STOPPING, ServerState.OFFLINE);
                         } catch (InterruptedException e){
                             System.out.println("Fatal shutdown thread error");
                             Thread.currentThread().interrupt();
@@ -194,7 +209,7 @@ public class PalServer implements IServer{
                     empty_pings++;
                     if(empty_pings > 1){
                         empty_pings = 0;
-                        ServerState.setState(ServerState.ONLINE, ServerState.STOPPING);
+                        setState(ServerState.ONLINE, ServerState.STOPPING);
                         //shutdown();
                         shutdown()
                                 .thenRun(() -> {
@@ -232,8 +247,9 @@ public class PalServer implements IServer{
                 System.out.println("Tried Again! Result: " + response.statusCode());
                 if(response.statusCode() == 200){
                     System.out.println("SUCCESSFUL FIRST POLL");
-                    ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
+                    setState(ServerState.STARTING, ServerState.ONLINE);
                     statusUpdate.sendOrEdit(event);
+                    globalState.release("palworld");
                     readyTask.cancel(false);
                     monitor(event);
 

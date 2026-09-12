@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.interactions.commands.OptionMapping;
 import org.ivanexe.servers.IServer;
+import org.ivanexe.states.GlobalState;
 import org.ivanexe.states.ServerState;
 
 import java.net.http.HttpClient;
@@ -25,9 +26,11 @@ public class Stop implements ICommand{
             "message", "Server will shutdown in 5 seconds");
     //private final IServer server;
     private final Map<String, IServer> servers;
+    private final GlobalState globalState;
 
-    public Stop(Status statusUpdate, Map<String, IServer> servers){
+    public Stop(Status statusUpdate, Map<String, IServer> servers, GlobalState gs){
         this.StatusUpdate = statusUpdate;
+        this.globalState = gs;
         this.servers = servers;
 
     }
@@ -44,30 +47,47 @@ public class Stop implements ICommand{
 
     @Override
     public void execSlash(SlashCommandInteractionEvent event) {
-        if(!ServerState.setState(ServerState.ONLINE, ServerState.STOPPING)){
-            event.reply("Not hosting at the moment!").queue();
+
+        OptionMapping option = event.getOption("target");
+        if(option == null){
+            event.reply("Null option!").queue();
+            return;
+        }
+        String game = option.getAsString();
+        IServer server = servers.get(game);
+
+        if(!server.setState(ServerState.ONLINE, ServerState.STOPPING)){
+            event.reply("Not hosting that at the moment!").queue();
+            return;
+        }
+        if(!globalState.claim(game)){
+            event.reply("Busy, try again in a sec!").queue();
+            server.setState(ServerState.STOPPING, ServerState.ONLINE);
         }else{
             //setState(false);
             //event.reply("Stopping...").queue();
             /* logic will go here */
+            /*
             OptionMapping option = event.getOption("target");
             if(option == null){
                 event.reply("null option!!").queue();
                 return;
             }
+             */
 
             StatusUpdate.clearStatus(event.getChannel());
             event.replyEmbeds(StatusUpdate.buildStatusEmbed(ResponsePicker.getStopPhrase())).queue();
 
 
             // Convert to thenRunAsync if problems arise
-            servers.get(option.getAsString()).shutdown()
+            server.shutdown()
                     .exceptionally(ex -> {
                         event.getChannel().sendMessage("UhOh shutdown failed with: " + ex.getMessage()).queue();
                         return null;
                     })
                     .thenRun(() -> {
                         StatusUpdate.sendOrEdit(event);
+                        globalState.release(game);
                     });
 
 

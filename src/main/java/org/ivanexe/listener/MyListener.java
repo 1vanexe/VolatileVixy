@@ -13,6 +13,7 @@ import org.ivanexe.config.ConfigManager;
 import org.ivanexe.servers.IServer;
 import org.ivanexe.servers.PalServer;
 import org.ivanexe.servers.Valserver;
+import org.ivanexe.states.GlobalState;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,15 +30,16 @@ public class MyListener extends ListenerAdapter {
         ** For future expansion: palserver to be multiple IServer Instances
         ** Ex: Map<String, IServer>
         */
+        GlobalState globalState = new GlobalState();
         Status updateStatus = new Status();
         Map<String, IServer> servers = new HashMap<>();
-        servers.put("valheim", new Valserver());
-        servers.put("palworld", new PalServer(updateStatus));
+        servers.put("valheim", new Valserver(updateStatus, globalState));
+        servers.put("palworld", new PalServer(updateStatus, globalState));
 
         //Status updateStatus = new Status();
         //PalServer palServer = new PalServer(updateStatus);
-        commands.put("start", new Start(updateStatus, servers));
-        commands.put("stop", new Stop(updateStatus, servers));
+        commands.put("start", new Start(updateStatus, servers, globalState));
+        commands.put("stop", new Stop(updateStatus, servers,globalState));
         commands.put("status", updateStatus);
         commands.put("difficulty", new Difficulty());
     }
