@@ -36,6 +36,8 @@ public class MyListener extends ListenerAdapter {
         servers.put("valheim", new Valserver(updateStatus, globalState));
         servers.put("palworld", new PalServer(updateStatus, globalState));
 
+        updateStatus.setServers(servers);
+
         //Status updateStatus = new Status();
         //PalServer palServer = new PalServer(updateStatus);
         commands.put("start", new Start(updateStatus, servers, globalState));

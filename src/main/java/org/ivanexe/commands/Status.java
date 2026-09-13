@@ -6,19 +6,28 @@ import net.dv8tion.jda.api.entities.channel.unions.MessageChannelUnion;
 import net.dv8tion.jda.api.events.interaction.command.SlashCommandInteractionEvent;
 import net.dv8tion.jda.api.utils.FileUpload;
 import net.dv8tion.jda.api.utils.messages.MessageEditBuilder;
+import org.ivanexe.servers.IServer;
 import org.ivanexe.states.ServerState;
 import org.ivanexe.responses.ResponsePicker;
 
 import static org.ivanexe.DiscordBot.isRunning;
 import java.awt.Color;
 import java.io.File;
+import java.util.Map;
 
 public class Status implements ICommand{
 
     private final File fp = new File("/home/steam/thumb/pal.jpg");
-    FileUpload thumbnail = FileUpload.fromData(fp,"pal.jpg");
+    private final File vp = new File("/home/steam/thumb/val.jpg");
+    private final File pvp = new File("/home/steam/thumb/combined-image.jpg");
+    FileUpload thumbnail = FileUpload.fromData(fp,"thumbnail.jpg");
+    //FileUpload vailnail = FileUpload.fromData(vp,"val.jpg");
+    //FileUpload palval = FileUpload.fromData(pvp, "palval.jpg");
+
+
 
     private String lastStatusUpdate = null;
+    private Map<String, IServer> servers;
 
 
     @Override
@@ -54,6 +63,9 @@ public class Status implements ICommand{
 
 
     }
+    public void setServers(Map<String, IServer> s){
+        this.servers = s;
+    }
 
     public void setLastStatusUpdate(String id){
         this.lastStatusUpdate = id;
@@ -66,14 +78,34 @@ public class Status implements ICommand{
     public MessageEmbed buildStatusEmbed(){
         EmbedBuilder embedBuilder = new EmbedBuilder();
 
-        if(fp.exists()){
-            embedBuilder.setThumbnail("attachment://pal.jpg");
+        int[] online = new int[2];
+        if(servers.get("palworld").getState() == ServerState.ONLINE){
+            online[0] = 1;
+        }
+        if(servers.get("valheim").getState() == ServerState.ONLINE){
+            online[1] = 1;
         }
 
-        if(ServerState.getState() == ServerState.ONLINE){
+
+        if(fp.exists() && vp.exists() && pvp.exists()){
+            embedBuilder.setThumbnail("attachment://thumbnail.jpg");
+            thumbnail = FileUpload.fromData(fp, "thumbnail.jpg");
+        }
+
+
+        if(online[0] == 1){
             embedBuilder.setColor(Color.GREEN);
             embedBuilder.setDescription("#  \uD83D\uDFE2 Hosting");
             embedBuilder.addField("Join:","`104.13.242.178:8212`",false);
+            if(online[1] == 1){
+                embedBuilder.addField("Join valheim:", "104.13.242.178:2456",false);
+                thumbnail = FileUpload.fromData(pvp, "thumbnail.jpg");
+            }
+        }else if(online[1] == 1){
+            thumbnail = FileUpload.fromData(vp, "thumbnail.jpg");
+            embedBuilder.setColor(Color.GREEN);
+            embedBuilder.setDescription("#  \uD83D\uDFE2 Hosting");
+            embedBuilder.addField("Join valheim:", "104.13.242.178:2456",false);
 
         }else{
             embedBuilder.setColor(Color.MAGENTA);

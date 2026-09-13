@@ -37,6 +37,7 @@ public class Valserver implements IServer{
                     globalState.release("valheim");
                 }catch(InterruptedException e){
                     System.out.println("Sleep interrupted!");
+                    Thread.currentThread().interrupt();
                 }
             }).start();
         }catch(Exception e){
