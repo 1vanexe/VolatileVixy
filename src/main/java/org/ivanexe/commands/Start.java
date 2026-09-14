@@ -57,13 +57,6 @@ public class Start implements ICommand{
         }
         IServer server = servers.get(game);
 
-        /* Old checker
-        if(!ServerState.setState(ServerState.OFFLINE, ServerState.STARTING)){
-            event.reply("Already " + ServerState.getState().name().toLowerCase() + "!").queue();
-            return;
-        }
-         */
-
         if(!server.setState(ServerState.OFFLINE, ServerState.STARTING)){
             event.reply("Already " + server.getState().name().toLowerCase() + "!").queue();
             return;

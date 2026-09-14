@@ -12,6 +12,7 @@ public class ConfigManager {
     //private static final String fp = "config.properties";
     public static final String vixy_token;
     public static final String PAL_SERVER_PATH;
+    public static final String VAL_SERVER_PATH;
     public static final String PAL_API_USER;
     public static final String PAL_API_PASS;
     public static final String RESPONSES_PATH;
@@ -20,6 +21,7 @@ public class ConfigManager {
     static{
         vixy_token = getEnv("vixyToken");
         PAL_SERVER_PATH = getEnv("PAL_SERVER_PATH");
+        VAL_SERVER_PATH = getEnv("VAL_SERVER_PATH");
         PAL_API_USER = getEnv("PAL_API_USER");
         PAL_API_PASS = getEnv("PAL_API_PASS");
         RESPONSES_PATH = getEnv("RESPONSES_PATH");

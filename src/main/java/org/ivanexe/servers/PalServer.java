@@ -69,8 +69,6 @@ public class PalServer implements IServer{
         //String bypass = "C:\\testpalserver\\Pal\\Binaries\\Win64\\";
         String executable = serverFolder + "/PalServer.sh";
 
-
-
         ProcessBuilder update = new ProcessBuilder(
                 steamCMD,
                 "+force_install_dir", serverFolder,
