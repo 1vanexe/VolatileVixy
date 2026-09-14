@@ -98,14 +98,14 @@ public class Status implements ICommand{
             embedBuilder.setDescription("#  \uD83D\uDFE2 Hosting");
             embedBuilder.addField("Join:","`104.13.242.178:8212`",false);
             if(online[1] == 1){
-                embedBuilder.addField("Join valheim:", "104.13.242.178:2456",false);
+                embedBuilder.addField("Join valheim:", "`104.13.242.178:2456`",false);
                 thumbnail = FileUpload.fromData(pvp, "thumbnail.jpg");
             }
         }else if(online[1] == 1){
             thumbnail = FileUpload.fromData(vp, "thumbnail.jpg");
             embedBuilder.setColor(Color.GREEN);
             embedBuilder.setDescription("#  \uD83D\uDFE2 Hosting");
-            embedBuilder.addField("Join valheim:", "104.13.242.178:2456",false);
+            embedBuilder.addField("Join valheim:", "`104.13.242.178:2456`",false);
 
         }else{
             embedBuilder.setColor(Color.MAGENTA);
