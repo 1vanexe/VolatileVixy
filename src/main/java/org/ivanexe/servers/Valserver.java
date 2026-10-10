@@ -98,23 +98,7 @@ public class Valserver implements IServer{
                     }
                     serverProcess = launch.start();
                     System.out.println("Server started with PID: " + serverProcess.pid());
-                    // Experimental logging thread ignore
-                    /*
-                    try(BufferedReader reader = new BufferedReader(new InputStreamReader(t2.getInputStream()))){
-                        String line;
-                        while((line = reader.readLine()) != null){
-                            if(line.contains("Setting")){
-                                System.out.println("found");
-                                //ServerState.setState(ServerState.STARTING, ServerState.ONLINE);
-                                statusUpdate.sendOrEdit(event);
-                                break;
-                            }
-                            System.out.println(line);
-                        }
-                        System.out.println("Broke out of while");
-                    }
 
-                     */
 
                 } catch (IOException | InterruptedException e) {
                     throw new RuntimeException(e);
