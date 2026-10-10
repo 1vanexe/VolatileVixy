@@ -76,7 +76,7 @@ public class Stop implements ICommand{
              */
 
             StatusUpdate.clearStatus(event.getChannel());
-            event.replyEmbeds(StatusUpdate.buildStatusEmbed(ResponsePicker.getStopPhrase())).queue();
+            event.replyEmbeds(StatusUpdate.buildStatusEmbed(ResponsePicker.getStopPhrase(game))).queue();
 
 
             // Convert to thenRunAsync if problems arise
@@ -86,7 +86,7 @@ public class Stop implements ICommand{
                         return null;
                     })
                     .thenRun(() -> {
-                        StatusUpdate.sendOrEdit(event);
+                        StatusUpdate.sendOrEdit(event, game);
                         globalState.release(game);
                     });
 

@@ -131,12 +131,12 @@ public class Status implements ICommand{
 
     }
 
-    public MessageEmbed buildAutoStopEmbed(){
+    public MessageEmbed buildAutoStopEmbed(String game){
         EmbedBuilder embedBuilder = new EmbedBuilder();
 
         embedBuilder.setColor(Color.MAGENTA);
         embedBuilder.setTitle("GracefulExit");
-        embedBuilder.setDescription(ResponsePicker.getStopPhrase());
+        embedBuilder.setDescription(ResponsePicker.getStopPhrase(game));
 
         return embedBuilder.build();
     }
@@ -148,7 +148,7 @@ public class Status implements ICommand{
         }
     }
 
-    public void sendOrEdit(SlashCommandInteractionEvent event){
+    public void sendOrEdit(SlashCommandInteractionEvent event, String game){
 
         MessageEmbed messageEmbed = buildStatusEmbed();
         MessageChannel channel = event.getChannel();
@@ -161,7 +161,7 @@ public class Status implements ICommand{
             );
         } else {
             // Edit previous message
-            channel.sendMessageEmbeds(buildAutoStopEmbed()).queue();
+            channel.sendMessageEmbeds(buildAutoStopEmbed(game)).queue();
             MessageEditBuilder edit = new MessageEditBuilder();
             edit.setEmbeds(messageEmbed);
             edit.setFiles(thumbnail);

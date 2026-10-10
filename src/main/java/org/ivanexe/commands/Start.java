@@ -72,7 +72,7 @@ public class Start implements ICommand{
 
         /* Logic code will go here! */
         statusUpdate.clearStatus(event.getChannel());
-        event.replyEmbeds(statusUpdate.buildStatusEmbed(ResponsePicker.getStartPhrase())).queue();
+        event.replyEmbeds(statusUpdate.buildStatusEmbed(ResponsePicker.getStartPhrase(game))).queue();
 
         server.start(event);
         //servers.get(option.getAsString()).start(event);

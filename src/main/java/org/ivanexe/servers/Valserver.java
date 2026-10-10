@@ -93,7 +93,7 @@ public class Valserver implements IServer{
                         System.out.println("Steam cmd failure");
                         setState(ServerState.STARTING,
                                 ServerState.OFFLINE);
-                        statusUpdate.sendOrEdit(event);
+                        statusUpdate.sendOrEdit(event, GAME_KEY);
                         return;
                     }
                     serverProcess = launch.start();
@@ -196,7 +196,7 @@ public class Valserver implements IServer{
                 if (!setState(ServerState.STARTING, ServerState.ONLINE)) {
                     System.out.println("UNEXPECTED STATE: " + getState());
                 }
-                statusUpdate.sendOrEdit(event);
+                statusUpdate.sendOrEdit(event,GAME_KEY);
                 globalState.release(GAME_KEY);
                 cancel(readyTask);
                 readyTask = null;
@@ -225,7 +225,7 @@ public class Valserver implements IServer{
                         // If this fails someone already moved us out of ONLINE
                         // (a manual /stop got there first) — leave it alone.
                         if (setState(ServerState.ONLINE, ServerState.STOPPING)) {
-                            shutdown().thenRun(() -> statusUpdate.sendOrEdit(event));
+                            shutdown().thenRun(() -> statusUpdate.sendOrEdit(event,GAME_KEY));
                         }
                     }
                 } else {
@@ -251,7 +251,7 @@ public class Valserver implements IServer{
     private void abortStart(SlashCommandInteractionEvent event){
         setState(ServerState.STARTING, ServerState.OFFLINE);
         globalState.release(GAME_KEY);
-        statusUpdate.sendOrEdit(event);
+        statusUpdate.sendOrEdit(event,GAME_KEY);
     }
 
 

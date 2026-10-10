@@ -42,6 +42,7 @@ public class PalServer implements IServer{
     private final ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
     private static final AtomicReference<ServerState> palstate = new AtomicReference<>(ServerState.OFFLINE);
     private final GlobalState globalState;
+    private static final String GAME_KEY = "palworld";
 
 
     public PalServer(Status statusUpdate, GlobalState gs){
@@ -99,7 +100,7 @@ public class PalServer implements IServer{
                         System.out.println("Steam cmd failure");
                         setState(ServerState.STARTING,
                                 ServerState.OFFLINE);
-                        statusUpdate.sendOrEdit(event);
+                        statusUpdate.sendOrEdit(event, GAME_KEY);
                         return;
                     }
                     serverProcess = launch.start();
@@ -211,7 +212,7 @@ public class PalServer implements IServer{
                         //shutdown();
                         shutdown()
                                 .thenRun(() -> {
-                                    statusUpdate.sendOrEdit(event);
+                                    statusUpdate.sendOrEdit(event, GAME_KEY);
                                 })
                                 .exceptionally(ex -> {
                                     event.getChannel().sendMessage("UhOh shutdown failed with: " + ex.getMessage()).queue();
@@ -246,7 +247,7 @@ public class PalServer implements IServer{
                 if(response.statusCode() == 200){
                     System.out.println("SUCCESSFUL FIRST POLL");
                     setState(ServerState.STARTING, ServerState.ONLINE);
-                    statusUpdate.sendOrEdit(event);
+                    statusUpdate.sendOrEdit(event, GAME_KEY);
                     globalState.release("palworld");
                     readyTask.cancel(false);
                     monitor(event);
